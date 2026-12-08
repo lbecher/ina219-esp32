@@ -15,6 +15,7 @@ const uint16_t port = 8000;
 
 #define I2C_SDA 21
 #define I2C_SCL 22
+#define WIFI_LED_PIN 2
 
 Adafruit_INA219 ina219;
 WiFiClient client;
@@ -23,6 +24,9 @@ const unsigned long interval = 69; // ~14.5 Hz
 unsigned long nextSample = 0;
 
 void setup() {
+  pinMode(WIFI_LED_PIN, OUTPUT);
+  digitalWrite(WIFI_LED_PIN, LOW);
+
   Serial.begin(115200);
   delay(100);
 
@@ -49,6 +53,7 @@ void setup() {
     delay(500);
     Serial.print(".");
   }
+  digitalWrite(WIFI_LED_PIN, HIGH);
   Serial.println("\nConectado! IP: " + WiFi.localIP().toString());
 
   nextSample = millis();
@@ -56,10 +61,13 @@ void setup() {
 
 void loop() {
   if (WiFi.status() != WL_CONNECTED) {
+    digitalWrite(WIFI_LED_PIN, LOW);
     // espera reconexão
     delay(500);
     return;
   }
+
+  digitalWrite(WIFI_LED_PIN, HIGH);
 
   if (!client.connected()) {
     client.stop();
@@ -73,13 +81,10 @@ void loop() {
   }
 
   unsigned long now = millis();
-  
   if ((long)(now - nextSample) < 0) {
     return;
   }
-
   nextSample += interval;
-  
   if ((long)(now - nextSample) >= 0) {
     nextSample = now + interval;
   }
