@@ -73,8 +73,13 @@ void loop() {
   }
 
   unsigned long now = millis();
+  
+  if ((long)(now - nextSample) < 0) {
+    return;
+  }
 
   nextSample += interval;
+  
   if ((long)(now - nextSample) >= 0) {
     nextSample = now + interval;
   }
